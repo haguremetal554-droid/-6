@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>マチアプ戦略ツール PRO</title>
+<style>
+:root{
+  --bg:#0d1117;--card:#161b22;--card2:#0f1722;--line:#30363d;
+  --text:#f0f6fc;--muted:#9ba7b4;--green:#4ade80;--yellow:#facc15;--red:#fb7185;--blue:#93c5fd;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#0d1117,#090c10);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}
+.app{max-width:920px;margin:0 auto;padding:16px}
+.hero{padding:18px 4px 10px}
+.badge{display:inline-block;background:#233047;color:#dbeafe;border:1px solid #334155;border-radius:999px;padding:6px 10px;font-weight:900;font-size:13px}
+h1{font-size:30px;line-height:1.15;margin:12px 0 8px}
+h2{font-size:20px;margin:0 0 8px}
+h3{margin:0 0 6px;font-size:21px}
+p{color:var(--muted);line-height:1.65}
+.card{background:rgba(22,27,34,.98);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.24)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:grid;gap:7px;font-weight:900;color:#dce5f1}
+input,select,textarea{width:100%;border:1px solid #384253;background:#0d1117;color:#fff;border-radius:15px;padding:13px;font-size:16px}
+textarea{min-height:88px;resize:vertical}
+label span{color:var(--muted);font-size:13px;font-weight:600;line-height:1.45}
+button{border:none;border-radius:999px;padding:13px 16px;font-weight:1000;font-size:15px;cursor:pointer}
+.primary{width:100%;background:#f8fafc;color:#0f172a;font-size:18px;margin-top:14px}
+.secondary{background:#263244;color:#eef2ff}
+.danger{background:#4a2028;color:#ffd7df}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.tab{background:#101826;color:#dbeafe;border:1px solid #273244;border-radius:14px;padding:12px;font-weight:1000}
+.tab.active{background:#e8eefc;color:#111827}
+.hidden{display:none}
+.result{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;border:1px solid var(--line);background:#0d1117}
+.signal{width:68px;height:68px;display:grid;place-items:center;border-radius:18px;font-size:38px;background:#222b38}
+.result.green .signal{background:rgba(74,222,128,.18);color:var(--green)}
+.result.yellow .signal{background:rgba(250,204,21,.18);color:var(--yellow)}
+.result.red .signal{background:rgba(251,113,133,.18);color:var(--red)}
+.result.neutral .signal{background:#222b38;color:#cbd5e1}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.metric{background:#0f1722;border:1px solid #263244;border-radius:16px;padding:12px}
+.metric b{display:block;font-size:24px;margin-top:4px}
+.metric span{font-size:13px;color:var(--muted);font-weight:800}
+.advice{display:grid;gap:10px;margin:14px 0}
+.item{padding:12px;border-radius:14px;background:#0f1722;border:1px solid #263244;line-height:1.55}
+.preview{max-width:100%;border:1px solid #334155;border-radius:16px;margin-top:10px;display:none}
+.historyItem{border-top:1px solid #30363d;padding:13px 0}
+.tag{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:900;margin-right:6px}
+.tag.green{background:rgba(74,222,128,.16);color:var(--green)}
+.tag.yellow{background:rgba(250,204,21,.16);color:var(--yellow)}
+.tag.red{background:rgba(251,113,133,.16);color:var(--red)}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.copybox{background:#0d1117;border:1px solid #30363d;border-radius:16px;padding:13px;line-height:1.7;white-space:pre-wrap}
+.guideGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.guideGrid div{background:#0f1722;border:1px solid #263244;border-radius:16px;padding:12px}
+.guideGrid b{display:block;margin-bottom:5px}
+@media(max-width:680px){
+  .grid,.metrics,.guideGrid{grid-template-columns:1fr}
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:26px}
+  .result{align-items:flex-start}
+  .signal{width:58px;height:58px;font-size:32px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero">
+  <div class="badge">PRO / GitHub Pages対応</div>
+  <h1>マチアプ戦略ツール PRO</h1>
+  <p>スクショを見ながら、相手の期待値・危険度・デートコスパ・返信文をまとめて判定する実戦用ツール。</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="judge">判定</button>
+  <button class="tab" data-tab="message">文面生成</button>
+  <button class="tab" data-tab="history">履歴分析</button>
+  <button class="tab" data-tab="guide">基準</button>
+</div>
+
+<section id="judge" class="panel">
+  <section class="card">
+    <h2>1. スクショ/相手メモ</h2>
+    <p class="muted">スクショは端末内だけで表示。外部送信はしない。文字は自分で見て入力する方式。</p>
+    <div class="grid">
+      <label>スクショ画像
+        <input id="shot" type="file" accept="image/*">
+        <span>相手プロフやトーク画面を入れると見ながら判定できる。</span>
+      </label>
+      <label>アプリ
+        <select id="appName">
+          <option>Pairs</option><option>with</option><option>タップル</option><option>Tinder</option><option>Omiai</option><option>その他</option>
+        </select>
+      </label>
+      <label>相手名/管理名
+        <input id="name" placeholder="例：Aさん / 横浜カフェの子">
+      </label>
+      <label>距離・エリア
+        <input id="area" placeholder="例：横浜 18km">
+      </label>
+    </div>
+    <img id="preview" class="preview" alt="preview">
+  </section>
+
+  <section class="card">
+    <h2>2. プロフ・会話の入力</h2>
+    <div class="grid">
+      <label>写真の信用度
+        <select id="photo">
+          <option value="50">普通</option>
+          <option value="80">自然で複数枚・本人感あり</option>
+          <option value="65">盛れてるが違和感少なめ</option>
+          <option value="35">1枚だけ/顔が曖昧</option>
+          <option value="15">綺麗すぎ/拾い画っぽい</option>
+        </select>
+      </label>
+      <label>プロフィール量
+        <select id="profile">
+          <option value="50">普通</option>
+          <option value="75">具体的で人柄が見える</option>
+          <option value="35">短い/テンプレっぽい</option>
+          <option value="15">ほぼ空欄</option>
+        </select>
+      </label>
+      <label>返信速度
+        <select id="speed">
+          <option value="50">普通：半日〜1日</option>
+          <option value="80">速い：数分〜数時間</option>
+          <option value="65">安定：1日1通以上</option>
+          <option value="30">遅い：2〜3日空く</option>
+          <option value="10">不安定/既読放置多い</option>
+        </select>
+      </label>
+      <label>返信の質
+        <select id="quality">
+          <option value="50">普通</option>
+          <option value="85">質問してくる/話題を広げる</option>
+          <option value="65">反応は良い</option>
+          <option value="30">受け身/短文多め</option>
+          <option value="10">噛み合わない/単語だけ</option>
+        </select>
+      </label>
+      <label>会う前の通話
+        <select id="call">
+          <option value="50">未確認</option>
+          <option value="85">OK/前向き</option>
+          <option value="35">やんわりNG</option>
+          <option value="15">絶対NG/理由が曖昧</option>
+        </select>
+      </label>
+      <label>LINE交換
+        <select id="line">
+          <option value="50">未確認</option>
+          <option value="75">会う前でもOK</option>
+          <option value="60">会う日が決まればOK</option>
+          <option value="25">拒否/話を逸らす</option>
+          <option value="10">即LINE誘導してくる</option>
+        </select>
+      </label>
+      <label>会う具体性
+        <select id="meet">
+          <option value="50">まだ雑談</option>
+          <option value="90">日時/場所まで決まりそう</option>
+          <option value="75">会う話に前向き</option>
+          <option value="30">会う話になると濁す</option>
+          <option value="10">会う気配なし</option>
+        </select>
+      </label>
+      <label>奢り前提感
+        <select id="meal">
+          <option value="50">不明/普通</option>
+          <option value="70">割り勘でも普通そう</option>
+          <option value="35">高い店希望/受け身</option>
+          <option value="10">奢り前提・店指定強め</option>
+        </select>
+      </label>
+    </div>
+    <label style="margin-top:13px">危険ワード/違和感メモ
+      <textarea id="redFlagsText" placeholder="例：投資、副業、LINE誘導、会話が噛み合わない、店指定が強い、写真が夜職っぽい"></textarea>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>3. デートコスパ</h2>
+    <div class="grid">
+      <label>飯代見込み（円）
+        <input id="foodCost" type="number" inputmode="numeric" placeholder="例：6000">
+      </label>
+      <label>移動費（円）
+        <input id="travelCost" type="number" inputmode="numeric" placeholder="例：1000">
+      </label>
+      <label>往復移動時間（分）
+        <input id="travelTime" type="number" inputmode="numeric" placeholder="例：80">
+      </label>
+      <label>会える確率（体感%）
+        <input id="meetProb" type="number" inputmode="numeric" placeholder="例：70">
+      </label>
+      <label>次に繋がる確率（体感%）
+        <input id="nextProb" type="number" inputmode="numeric" placeholder="例：35">
+      </label>
+      <label>自分の優先度
+        <select id="priority">
+          <option value="50">普通</option>
+          <option value="80">かなりタイプ</option>
+          <option value="65">会ってみたい</option>
+          <option value="35">迷う</option>
+          <option value="15">暇なら程度</option>
+        </select>
+      </label>
+    </div>
+    <button id="calc" class="primary">総合判定する</button>
+  </section>
+
+  <section class="card">
+    <h2>4. 結果</h2>
+    <div id="resultBox" class="result neutral">
+      <div class="signal">—</div><div><h3>未判定</h3><p>入力して総合判定を押してクレメンス。</p></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><span>総合期待値</span><b id="mTotal">-</b></div>
+      <div class="metric"><span>会う価値</span><b id="mValue">-</b></div>
+      <div class="metric"><span>危険度</span><b id="mRisk">-</b></div>
+      <div class="metric"><span>コスパ</span><b id="mCost">-</b></div>
+    </div>
+    <div id="advice" class="advice"></div>
+    <div class="row">
+      <button id="save" class="secondary">履歴に保存</button>
+      <button id="reset" class="danger">入力リセット</button>
+    </div>
+  </section>
+</section>
+
+<section id="message" class="panel hidden">
+  <section class="card">
+    <h2>返信文/初回メッセ生成</h2>
+    <div class="grid">
+      <label>相手の趣味・話題
+        <input id="topic" placeholder="例：カフェ、映画、犬、旅行">
+      </label>
+      <label>狙う温度感
+        <select id="tone">
+          <option value="light">軽め・自然</option>
+          <option value="polite">丁寧・誠実</option>
+          <option value="tease">軽くいじる</option>
+          <option value="date">会う方向に進める</option>
+          <option value="call">通話打診</option>
+        </select>
+      </label>
+      <label>相手の返信内容
+        <input id="theirMsg" placeholder="例：カフェ巡り好きです！">
+      </label>
+      <label>自分の要素
+        <input id="myInfo" placeholder="例：横浜住み、甘いもの好き">
+      </label>
+    </div>
+    <button id="genMsg" class="primary">文面を作る</button>
+  </section>
+  <section class="card">
+    <h2>生成結果</h2>
+    <div id="msgOut" class="copybox">ここに文面が出る。</div>
+    <div class="row"><button id="copyMsg" class="secondary">コピー</button></div>
+  </section>
+</section>
+
+<section id="history" class="panel hidden">
+  <section class="card">
+    <h2>履歴分析</h2>
+    <div class="metrics">
+      <div class="metric"><span>保存人数</span><b id="hCount">0</b></div>
+      <div class="metric"><span>平均期待値</span><b id="hAvg">-</b></div>
+      <div class="metric"><span>危険平均</span><b id="hRisk">-</b></div>
+      <div class="metric"><span>推奨率</span><b id="hGreen">-</b></div>
+    </div>
+    <div class="row">
+      <button id="exportCsv" class="secondary">CSV出力</button>
+      <button id="clearHistory" class="danger">履歴削除</button>
+    </div>
+    <div id="historyList"></div>
+  </section>
+</section>
+
+<section id="guide" class="panel hidden">
+  <section class="card">
+    <h2>判定基準</h2>
+    <div class="guideGrid">
+      <div><b>🟢 会う価値あり</b><span>通話/会う具体性/返信質が強い。コスト上限だけ決める。</span></div>
+      <div><b>🟡 様子見</b><span>悪くないが決め手不足。通話か日程打診で反応を見る。</span></div>
+      <div><b>🔴 保留/撤退</b><span>危険度・コスパ悪化・会う気配なし。時間を吸われやすい。</span></div>
+    </div>
+    <p>基本思想：マチアプは「相手を雑に切るツール」ではなく、時間・金・メンタルを守るための優先順位づけ。</p>
+  </section>
+</section>
+
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const tabs=document.querySelectorAll(".tab");
+tabs.forEach(t=>t.addEventListener("click",()=>{tabs.forEach(x=>x.classList.remove("active"));t.classList.add("active");document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));$(t.dataset.tab).classList.remove("hidden");if(t.dataset.tab==="history")renderHistory();}));
+function num(id){return Number($(id).value||0)}
+function val(id){return $(id).value}
+function scoreSel(id){return Number($(id).value||50)}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+$("shot").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const url=URL.createObjectURL(f); $("preview").src=url; $("preview").style.display="block";
+});
+
+function riskFromText(txt){
+  txt=(txt||"").toLowerCase();
+  const words=["投資","副業","fx","仮想通貨","暗号資産","line誘導","ライン誘導","すぐline","url","美容","エステ","ホスト","夜職","店指定","奢り","おごり","会話噛み合わない","外国","海外","日本語変","業者"];
+  let r=0, hits=[];
+  words.forEach(w=>{if(txt.includes(w)){r+=9;hits.push(w)}});
+  return {r:clamp(r,0,70),hits};
+}
+
+function calcAll(){
+  const photo=scoreSel("photo"), profile=scoreSel("profile"), speed=scoreSel("speed"), quality=scoreSel("quality");
+  const call=scoreSel("call"), line=scoreSel("line"), meet=scoreSel("meet"), meal=scoreSel("meal"), priority=scoreSel("priority");
+  const textRisk=riskFromText(val("redFlagsText"));
+  const food=num("foodCost"), travel=num("travelCost"), time=num("travelTime"), meetP=num("meetProb")||50, nextP=num("nextProb")||25;
+  const value=Math.round((photo*.12+profile*.10+speed*.13+quality*.20+call*.13+line*.08+meet*.18+meal*.06+priority*.18));
+  let risk=0;
+  risk += (100-photo)*0.18 + (100-profile)*0.10 + (100-quality)*0.16 + (100-call)*0.10 + (line===10?25:0) + (100-meet)*0.13 + (100-meal)*0.16 + textRisk.r;
+  risk=clamp(Math.round(risk),0,100);
+  const money=food+travel;
+  let costScore=80;
+  costScore -= money/250;
+  costScore -= time/5;
+  costScore += meetP*0.25 + nextP*0.35;
+  costScore=clamp(Math.round(costScore),0,100);
+  let total=Math.round(value*0.55 + costScore*0.25 + (100-risk)*0.20);
+  total=clamp(total,0,100);
+
+  let color,mark,title,simple;
+  if(total>=70 && risk<55){color="green";mark="🟢";title="会う価値あり";simple="期待値高め。日程確定まで一気に進めてOK。"}
+  else if(total>=48 && risk<75){color="yellow";mark="🟡";title="様子見";simple="悪くないが決め手不足。通話か日程打診で反応を見る。"}
+  else{color="red";mark="🔴";title="保留/撤退寄り";simple="時間・金・メンタルの期待値が低い。深追い注意。"}
+
+  $("resultBox").className=`result ${color}`;
+  $("resultBox").innerHTML=`<div class="signal">${mark}</div><div><h3>${title}</h3><p>${simple}</p></div>`;
+  $("mTotal").textContent=total;
+  $("mValue").textContent=value;
+  $("mRisk").textContent=risk+"%";
+  $("mCost").textContent=costScore;
+
+  const adv=[];
+  if(quality>=80)adv.push("返信の質が強い。質問や話題展開がある相手は優先度高め。");
+  if(meet>=75)adv.push("会う具体性あり。雑談を伸ばしすぎず、日時候補を2つ出す。");
+  if(call>=80)adv.push("通話OKはかなり強い。会う前の事故率を下げられる。");
+  if(risk>=65)adv.push("危険度が高い。LINE誘導・投資/副業・店指定・会話ズレがあるなら撤退寄り。");
+  if(costScore<45)adv.push("コスパが悪い。飯代・移動時間が重いので初回は短時間/安めに寄せる。");
+  if(textRisk.hits.length)adv.push("検出した危険ワード：" + textRisk.hits.join(" / "));
+  if(total>=70)adv.push("次アクション：『○日か○日、軽くお茶どう？』で日程確定に進む。");
+  else if(total>=48)adv.push("次アクション：通話 or 軽い日程打診で本気度チェック。反応薄ければ優先度を下げる。");
+  else adv.push("次アクション：追撃は1回まで。反応が弱ければ新規開拓に戻る。");
+  $("advice").innerHTML=adv.map(x=>`<div class="item">${esc(x)}</div>`).join("");
+
+  window.lastResult={time:new Date().toLocaleString("ja-JP"),app:val("appName"),name:val("name"),area:val("area"),total,value,risk,costScore,title,color,food,travel,time,meetP,nextP,memo:val("redFlagsText")};
+}
+$("calc").addEventListener("click",calcAll);
+
+function hist(){return JSON.parse(localStorage.getItem("matchProHistory")||"[]")}
+function saveHist(h){localStorage.setItem("matchProHistory",JSON.stringify(h))}
+$("save").addEventListener("click",()=>{if(!window.lastResult)calcAll();const h=hist();h.push(window.lastResult);saveHist(h);alert("保存したで");});
+$("reset").addEventListener("click",()=>{document.querySelectorAll("input,textarea").forEach(x=>{if(x.type!=="file")x.value=""});$("preview").style.display="none";});
+
+function renderHistory(){
+  const h=hist();
+  $("hCount").textContent=h.length;
+  if(!h.length){$("hAvg").textContent="-";$("hRisk").textContent="-";$("hGreen").textContent="-";$("historyList").innerHTML='<p class="muted">まだ履歴なし。</p>';return}
+  const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
+  $("hAvg").textContent=avg(h.map(x=>x.total));
+  $("hRisk").textContent=avg(h.map(x=>x.risk))+"%";
+  $("hGreen").textContent=Math.round(h.filter(x=>x.color==="green").length/h.length*100)+"%";
+  $("historyList").innerHTML=h.slice().reverse().map(x=>`<div class="historyItem"><span class="tag ${x.color}">${esc(x.title)}</span><b>${esc(x.time)} ${esc(x.app)} ${esc(x.name)} ${esc(x.area)}</b><div class="muted">総合:${x.total} / 会う価値:${x.value} / 危険:${x.risk}% / コスパ:${x.costScore}</div><div class="muted">${esc(x.memo||"")}</div></div>`).join("");
+}
+$("clearHistory").addEventListener("click",()=>{if(confirm("履歴を削除しますか？")){localStorage.removeItem("matchProHistory");renderHistory();}});
+$("exportCsv").addEventListener("click",()=>{
+  const h=hist(); if(!h.length){alert("履歴なし");return}
+  const rows=[["time","app","name","area","total","value","risk","costScore","judge","food","travel","timeMin","meetProb","nextProb","memo"],...h.map(x=>[x.time,x.app,x.name,x.area,x.total,x.value,x.risk,x.costScore,x.title,x.food,x.travel,x.time,x.meetP,x.nextP,x.memo])];
+  const csv=rows.map(r=>r.map(v=>`"${String(v??"").replaceAll('"','""')}"`).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="matching_history.csv";a.click();URL.revokeObjectURL(url);
+});
+
+$("genMsg").addEventListener("click",()=>{
+  const topic=val("topic")||"プロフィールの内容";
+  const tone=val("tone"); const their=val("theirMsg"); const mine=val("myInfo");
+  let out="";
+  if(tone==="light") out=`${topic}好きなんやね！\nプロフ見てそこちょっと気になった笑\n最近ハマってる店とか作品ある？`;
+  if(tone==="polite") out=`${topic}がお好きなんですね。\n自分も少し興味あります。${mine?mine+"なので、":""}おすすめがあれば聞いてみたいです。`;
+  if(tone==="tease") out=`${topic}好きは強い笑\nそれプロフに書いてる人、だいたいこだわり強そうなんやけど実際どう？`;
+  if(tone==="date") out=`${topic}の話もう少し聞きたいし、よかったら今度軽くお茶しながら話さん？\n今週なら○日か○日あたり空いてる。`;
+  if(tone==="call") out=`文章だと雰囲気わかりにくいし、よかったら10分くらいだけ通話せん？\n合わなそうならそこで解散でOK笑`;
+  if(their) out += `\n\n相手の返信メモ：${their}`;
+  $("msgOut").textContent=out;
+});
+$("copyMsg").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("msgOut").textContent);alert("コピーしたで")}catch(e){alert("コピーできなかった。長押しでコピーしてくれ")}});
+renderHistory();
+</script>
+</body>
+</html>
